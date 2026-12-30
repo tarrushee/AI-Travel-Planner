@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wander AI - Travel Planner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 30px 15px;
+    color: #202945;
+    background: linear-gradient(135deg,#dbeafe,#eef2ff,#cffafe);
+    background-size: 300% 300%;
+    animation: gradient 12s ease infinite;
+}
+
+@keyframes gradient {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+    animation: appear .8s ease;
+}
+
+header h1 {
+    font-family: Outfit;
+    font-size: 48px;
+    color: #252d60;
+}
+
+header h1 span {
+    color: #6366f1;
+}
+
+header p {
+    margin-top: 12px;
+    color: #64748b;
+}
+
+@keyframes appear {
+    from {opacity: 0; transform: translateY(25px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.card {
+    background: rgba(255,255,255,.9);
+    padding: 35px;
+    border-radius: 25px;
+    box-shadow: 0 20px 60px #33415520;
+    animation: appear 1s ease;
+}
+
+.section-title {
+    font-family: Outfit;
+    font-size: 21px;
+    margin-bottom: 22px;
+    color: #3730a3;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.field input {
+    padding: 14px;
+    border: 1px solid #dbe2ef;
+    border-radius: 12px;
+    outline: none;
+    font-size: 14px;
+    transition: .3s;
+    background: white;
+}
+
+.field input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px #6366f120;
+}
+
+.transport {
+    margin-top: 30px;
+}
+
+.transport-options {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+}
+
+.transport label {
+    display: block;
+    text-align: center;
+    padding: 20px 8px;
+    background: white;
+    border: 1px solid #dbe2ef;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.transport label:hover {
+    transform: translateY(-4px);
+}
+
+.transport input {
+    accent-color: #6366f1;
+}
+
+.transport-option {
+    font-size: 27px;
+}
+
+.transport-name {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.agent-info {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 30px;
+    line-height: 1.7;
+    font-size: 13px;
+    color: #475569;
+}
+
+.agent-info h3 {
+    color: #4f46e5;
+    margin-bottom: 7px;
+}
+
+#status {
+    margin-top: 25px;
+    font-weight: 700;
+    color: #4f46e5;
+}
+
+#result {
+    margin-top: 20px;
+    padding: 22px;
+    background: #f8fafc;
+    border-radius: 15px;
+    border: 1px solid #e2e8f0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+.hidden {
+    display: none;
+}
+
+.loading {
+    height: 5px;
+    background: #e0e7ff;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.loading span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg,#6366f1,#06b6d4);
+    animation: load 1.5s infinite;
+}
+
+@keyframes load {
+    from {transform: translateX(-100%);}
+    to {transform: translateX(300%);}
+}
+
+footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+@media(max-width:650px) {
+    .grid {grid-template-columns: 1fr;}
+    .transport-options {grid-template-columns: 1fr 1fr;}
+    header h1 {font-size: 36px;}
+    .card {padding: 20px;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>WANDER <span>AI</span> ✈️</h1>
+    <p>Your personal autonomous AI travel planner</p>
+</header>
+
+<div class="card">
+
+<h2 class="section-title">01. Your Journey Details</h2>
+
+<form id="travelForm">
+
+<div class="grid">
+
+<div class="field">
+<label>📍 Starting Location</label>
+<input type="text" id="origin" placeholder="e.g. Delhi" required>
+</div>
+
+<div class="field">
+<label>🌍 Destination</label>
+<input type="text" id="destination" placeholder="e.g. Manali" required>
+</div>
+
+<div class="field">
+<label>🗓 Number of Days</label>
+<input type="number" id="days" min="1" max="30" placeholder="e.g. 5" required>
+</div>
+
+<div class="field">
+<label>💰 Expected Budget (₹)</label>
+<input type="number" id="budget" min="1" placeholder="e.g. 25000" required>
+</div>
+
+<div class="field">
+<label>📅 Departure Date</label>
+<input type="date" id="travelDate" required>
+</div>
+
+<div class="field">
+<label>👥 Number of Travellers</label>
+<input type="number" id="travellers" min="1" value="1" required>
+</div>
+
+</div>
+
+<div class="transport">
+
+<h2 class="section-title">02. Transportation Preferences</h2>
+
+<div class="transport-options">
+
+<label>
+<input type="checkbox" name="transport" value="Bus" checked>
+<span class="transport-option">🚌</span>
+<span class="transport-name">Bus</span>
+</label>
+
+<label>
+<input type="checkbox" name="transport" value="Car" checked>
+<span class="transport-option">🚗</span>
+<span class="transport-name">Car</span>
+</label>
+
+<label>
+<input type="checkbox" name="transport" value="Airplane" checked>
+<span class="transport-option">✈️</span>
+<span class="transport-name">Airplane</span>
+</label>
+
+<label>
+<input type="checkbox" name="transport" value="Train" checked>
+<span class="transport-option">🚆</span>
+<span class="transport-name">Train</span>
+</label>
+
+</div>
+</div>
+
+<div class="agent-info">
+<h3>✨ Autonomous AI Agent</h3>
+Your AI agent will research transportation costs, hotels,
+food expenses, tourist attractions and create a complete
+day-wise itinerary.
+<br><br>
+Complete your details and stop typing. Your agent will
+automatically start after 2 seconds.
+</div>
+
+<div id="status" aria-live="polite">
+Waiting for your travel details...
+</div>
+
+<div id="loadingBar" class="loading hidden">
+<span></span>
+</div>
+
+<div id="result" class="hidden" aria-live="polite"></div>
+
+</form>
+</div>
+
+<footer>
+© 2026 WANDER AI | Powered by Autonomous AI
+</footer>
+
+</div>
+
+<script>
+const form = document.getElementById("travelForm");
+const status = document.getElementById("status");
+const result = document.getElementById("result");
+const loadingBar = document.getElementById("loadingBar");
+
+let timer;
+let controller;
+let requestNumber = 0;
+
+function getTripDetails() {
+    return {
+        origin: document.getElementById("origin").value.trim(),
+        destination: document.getElementById("destination").value.trim(),
+        days: document.getElementById("days").value,
+        budget: document.getElementById("budget").value,
+        travel_date: document.getElementById("travelDate").value,
+        travellers: document.getElementById("travellers").value,
+        transport_modes: Array.from(
+            document.querySelectorAll('input[name="transport"]:checked')
+        ).map(item => item.value)
+    };
+}
+
+function validateDetails(data) {
+    return (
+        data.origin &&
+        data.destination &&
+        Number(data.days) > 0 &&
+        Number(data.days) <= 30 &&
+        Number(data.budget) > 0 &&
+        data.travel_date &&
+        Number(data.travellers) > 0 &&
+        data.transport_modes.length > 0
+    );
+}
+
+async function runAgent() {
+    const data = getTripDetails();
+
+    if (!validateDetails(data)) {
+        status.innerText = "Please complete all fields.";
+        return;
+    }
+
+    const currentRequest = ++requestNumber;
+    controller = new AbortController();
+
+    status.innerText = "✨ AI Agent is researching your trip...";
+    loadingBar.classList.remove("hidden");
+    result.classList.remove("hidden");
+    result.innerText = "Please wait. Preparing your travel itinerary...";
+
+    try {
+        const response = await fetch("/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data),
+            signal: controller.signal
+        });
+
+        const answer = await response.json();
+
+        if (currentRequest !== requestNumber) return;
+
+        if (!response.ok) {
+            throw new Error(answer.error || "Agent failed");
+        }
+
+        result.innerText = answer.answer;
+        status.innerText = "✓ Your travel plan is ready!";
+        loadingBar.classList.add("hidden");
+
+    } catch(error) {
+        if (error.name === "AbortError") return;
+
+        status.innerText = "Unable to complete your travel plan.";
+        result.innerText = error.message;
+        loadingBar.classList.add("hidden");
+    }
+}
+
+function scheduleAgent() {
+    clearTimeout(timer);
+
+    requestNumber++;
+
+    if (controller) {
+        controller.abort();
+    }
+
+    loadingBar.classList.add("hidden");
+    result.classList.add("hidden");
+
+    const data = getTripDetails();
+
+    if (!validateDetails(data)) {
+        status.innerText = "Complete all fields to start AI planning.";
+        return;
+    }
+
+    status.innerText = "Details updated. Waiting for you to finish typing...";
+
+    timer = setTimeout(runAgent, 2000);
+}
+
+form.addEventListener("input", scheduleAgent);
+form.addEventListener("change", scheduleAgent);
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+    clearTimeout(timer);
+
+    if (controller) {
+        controller.abort();
+    }
+
+    runAgent();
+});
+
+const dateInput = document.getElementById("travelDate");
+const today = new Date();
+dateInput.min = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+).toISOString().split("T")[0];
+
+</script>
+
+</body>
+</html>
