@@ -10,4 +10,6 @@ COPY . .
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-10000} Flaskapp:app"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-5000} Flaskapp:app"]git add Dockerfile
+git commit -m "Fix Gunicorn application module"
+git push origin main
